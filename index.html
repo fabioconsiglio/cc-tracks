@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="style.css" />
   <script src="main.js" defer></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
 <script src="map.js" defer></script>
 </head>
 <body>
@@ -64,20 +64,50 @@
 
   <div id="map-section" class="section-head">
     <h2>On the Map</h2>
-    <div class="count">33 tracks · 3 regions</div>
+    <div class="count"><span id="map-count">3D terrain · all regions</span></div>
   </div>
 
-  <div class="map-wrapper">
-    <div id="route-map" class="route-map is-loading" role="img" aria-label="Map of all cycling routes"></div>
-    <div id="route-info" class="route-info-panel" hidden>
-      <button id="route-info-close" class="route-info-close" aria-label="Close">×</button>
-      <div class="route-info-region" id="route-info-region"></div>
-      <h3 class="route-info-name" id="route-info-name"></h3>
-      <div class="route-info-stats">
-        <div class="stat"><span class="stat-label">Distance</span><span id="route-info-distance" class="stat-value"></span></div>
-        <div class="stat"><span class="stat-label">Elevation</span><span id="route-info-elevation" class="stat-value"></span></div>
+  <div class="map-shell">
+    <aside class="map-side" aria-label="Route list">
+      <div class="map-chips" id="map-chips"></div>
+      <ul class="map-list" id="map-list"></ul>
+    </aside>
+
+    <div class="map-wrapper">
+      <div id="route-map" class="route-map is-loading" role="region" aria-label="3D map of all cycling routes"></div>
+
+      <div class="map-tools" id="map-tools" hidden>
+        <div class="seg" id="base-seg" role="group" aria-label="Base map">
+          <button data-base="topo" class="on">Topo</button>
+          <button data-base="sat">Satellite</button>
+          <button data-base="osm">Streets</button>
+        </div>
+        <div class="seg" role="group" aria-label="View">
+          <button id="btn-3d" class="on" title="Toggle 3D terrain">3D</button>
+          <button id="btn-orbit" title="Orbit around selection">Orbit</button>
+          <button id="btn-fit" title="Show all routes">Fit all</button>
+        </div>
+        <label class="exag" title="Terrain exaggeration">
+          <span>Relief</span>
+          <input type="range" id="exag" min="1" max="3" step="0.1" value="1.5" />
+        </label>
       </div>
-      <a class="route-info-download" id="route-info-download" href="#">↓ Download GPX</a>
+
+      <div id="route-info" class="route-info-panel" hidden>
+        <button id="route-info-close" class="route-info-close" aria-label="Close">×</button>
+        <div class="route-info-region" id="route-info-region"></div>
+        <h3 class="route-info-name" id="route-info-name"></h3>
+        <div class="route-info-stats">
+          <div class="stat"><span class="stat-label">Distance</span><span id="route-info-distance" class="stat-value"></span></div>
+          <div class="stat"><span class="stat-label">Climb</span><span id="route-info-elevation" class="stat-value"></span></div>
+          <div class="stat"><span class="stat-label">High point</span><span id="route-info-max" class="stat-value">…</span></div>
+        </div>
+        <div class="profile" id="profile">
+          <canvas id="profile-canvas" height="90"></canvas>
+          <div class="profile-tip" id="profile-tip" hidden></div>
+        </div>
+        <a class="route-info-download" id="route-info-download" href="#">↓ Download GPX</a>
+      </div>
     </div>
   </div>
 
