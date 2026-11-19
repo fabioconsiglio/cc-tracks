@@ -1,0 +1,12 @@
+{% extends "book/base.html" %}
+{% block title %}Start your road book{% endblock %}
+{% block content %}
+  <section class="form-page">
+    <h1 class="form-title">Start your <em>road book</em></h1>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {% for f in form %}<label class="field"><span>{{ f.label }}</span>{{ f }}{% for e in f.errors %}<em class="err">{{ e }}</em>{% endfor %}</label>{% endfor %}
+      <div class="row"><button class="btn">Create account</button> <a class="btn ghost" href="{% url 'login' %}">I have one</a></div>
+    </form>
+  </section>
+{% endblock %}

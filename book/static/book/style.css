@@ -482,6 +482,7 @@ h1         { animation-delay: 0.25s; }
 }
 
 .map-chips {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
@@ -610,14 +611,16 @@ h1         { animation-delay: 0.25s; }
 /* Route info panel (map overlay) */
 .route-info-panel {
   position: absolute;
-  bottom: 1.25rem;
+  top: 3.6rem;
+  bottom: 0.75rem;
   left: 0.75rem;
   z-index: 5;
   background: var(--paper);
   border: 1px solid var(--ink);
   padding: 1.1rem 1.25rem;
-  width: 340px;
+  width: 360px;
   max-width: calc(100% - 1.5rem);
+  overflow-y: auto;
   box-shadow: 4px 4px 0 rgba(26, 36, 28, 0.12);
 }
 
@@ -712,5 +715,128 @@ h1         { animation-delay: 0.25s; }
   .hero { padding: 3.5rem 0 2.5rem; }
   .hero-text { margin-right: 0; }
   nav { gap: 1.25rem; }
-  .route-info-panel { width: auto; right: 0.75rem; }
 }
+
+/* ---------- themes ---------- */
+:root[data-theme="night"] {
+  --paper: #171b18; --paper-deep: #222822; --ink: #ece4d1; --ink-soft: #cfc7b4; --muted: #8d8878; --moss: #8aa772;
+}
+:root[data-theme="forest"] {
+  --paper: #dfe6d3; --paper-deep: #cfd9c0; --ink: #16251a; --ink-soft: #2f4033; --muted: #6a7a62; --moss: #3d5a2e;
+}
+:root[data-theme="night"] body::before { filter: invert(1); opacity: 0.06; }
+:root[data-theme="night"] body::after { opacity: 0.12; }
+
+/* ---------- account + forms ---------- */
+nav .inline-form { display: inline; }
+.linklike {
+  background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.flash { margin-top: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+  border: 1px dashed var(--moss); padding: 0.6rem 0.9rem; color: var(--moss); }
+.btn {
+  display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-transform: uppercase;
+  letter-spacing: 0.14em; background: var(--ink); color: var(--paper); border: 1px solid var(--ink);
+  padding: 0.7rem 1.1rem; cursor: pointer; text-decoration: none; transition: background 0.2s;
+}
+.btn:hover { background: var(--rust); border-color: var(--rust); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { background: var(--paper-deep); border-color: var(--ink); color: var(--ink); }
+.btn.small { padding: 0.45rem 0.8rem; font-size: 0.65rem; }
+.btn:disabled { opacity: 0.5; cursor: wait; }
+.hero-cta { margin-top: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+.form-page { max-width: 460px; padding: 3.5rem 0 4rem; }
+.form-title { font-family: 'Fraunces', serif; font-weight: 300; font-size: 2.6rem; line-height: 1.05; margin-bottom: 1.5rem; }
+.form-title em { color: var(--rust); }
+.stack { display: flex; flex-direction: column; gap: 1.1rem; margin-top: 1.5rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; }
+.field span { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+.stack input, .stack textarea, .stack select, .mem-form input, .mem-form textarea, .notes textarea {
+  font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; background: transparent; color: var(--ink);
+  border: 1px solid var(--muted); width: 100%;
+}
+.stack input[type=color] { padding: 0.15rem; height: 2.4rem; width: 5rem; }
+.stack input:focus, .stack textarea:focus, .mem-form input:focus, .mem-form textarea:focus, .notes textarea:focus {
+  outline: none; border-color: var(--rust);
+}
+.err { color: var(--rust); font-size: 0.8rem; font-style: normal; }
+.helptext { display: none; }
+.row { display: flex; gap: 0.6rem; align-items: center; }
+.row.end { justify-content: flex-end; }
+
+/* ---------- map: own-only / anon-only ---------- */
+.own-only { display: none !important; }
+.anon-only { display: block; }
+body.is-auth .own-only { display: inline-flex !important; }
+body.is-auth .anon-only { display: none; }
+body.is-auth .notes.own-only { display: block !important; }
+body.is-auth .route-actions.own-only { display: flex !important; }
+
+.upload-btn {
+  flex: none; display: block; text-align: center; cursor: pointer; padding: 0.7rem;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em;
+  border-top: 1px solid var(--ink); background: var(--paper-deep); color: var(--ink-soft);
+}
+.upload-btn:hover { background: var(--ink); color: var(--paper); }
+
+.icon-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+  background: none; border: 1px solid var(--muted); color: var(--ink-soft); padding: 0.25rem 0.55rem; cursor: pointer;
+  align-items: center;
+}
+.icon-btn:hover { border-color: var(--ink); color: var(--ink); }
+.icon-btn.on { color: var(--rust); border-color: var(--rust); }
+.route-info-name .icon-btn { border: none; font-size: 0.9rem; padding: 0 0.3rem; vertical-align: middle; }
+.route-actions { gap: 0.5rem; align-items: center; margin: -0.3rem 0 0.9rem; flex-wrap: wrap; }
+.stars button { background: none; border: none; cursor: pointer; font-size: 1rem; color: var(--muted); opacity: 0.45; padding: 0 1px; }
+.stars button.on { color: var(--rust); opacity: 1; }
+.stars button:hover { opacity: 1; }
+.stars.sm { color: var(--rust); font-size: 0.75rem; letter-spacing: 1px; }
+.stars.sm .off { opacity: 0.25; }
+.fav { color: var(--rust); }
+
+/* ---------- memories ---------- */
+.memories { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed var(--muted); }
+.mem-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; }
+.mem-head h4 { font-family: 'Fraunces', serif; font-weight: 400; font-size: 1.1rem; }
+.login-hint { font-size: 0.8rem; color: var(--muted); }
+.login-hint a { color: var(--rust); }
+.mem-form { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1rem; padding: 0.8rem; background: var(--paper-deep); border: 1px solid var(--muted); }
+.mem-form .row input[type=date] { width: auto; flex: 1; }
+.quick { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.quick button { font-size: 0.72rem; padding: 0.2rem 0.5rem; background: var(--paper); border: 1px solid var(--muted); color: var(--ink); cursor: pointer; border-radius: 99px; }
+.quick button:hover { border-color: var(--rust); }
+.file-btn { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; color: var(--ink-soft); border: 1px dashed var(--muted); padding: 0.5rem; text-align: center; }
+.file-btn:hover { border-color: var(--rust); color: var(--rust); }
+.pin-status { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--moss); }
+.form-error { font-size: 0.8rem; color: var(--rust); }
+.thumbs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+.thumbs img { width: 64px; height: 64px; object-fit: cover; cursor: zoom-in; border: 1px solid var(--muted); }
+.thumb { position: relative; }
+.thumb img { display: block; cursor: default; }
+.thumb button { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; border: none; background: var(--rust); color: #fff; font-size: 12px; line-height: 1; cursor: pointer; }
+.mem { padding: 0.7rem 0; border-bottom: 1px solid rgba(26, 36, 28, 0.12); }
+.mem p { font-size: 0.88rem; margin: 0.3rem 0; white-space: pre-wrap; }
+.mem-meta { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mem-actions button { background: none; border: none; font: inherit; color: var(--muted); cursor: pointer; margin-left: 0.6rem; text-transform: uppercase; }
+.mem-actions button:hover { color: var(--rust); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+.tags span { font-size: 0.72rem; padding: 0.1rem 0.5rem; border-radius: 99px; background: var(--paper-deep); border: 1px solid var(--muted); }
+.notes { margin-top: 1rem; }
+.notes label { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); display: block; margin-bottom: 0.3rem; }
+.mem-pin { font-size: 18px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); cursor: pointer; }
+.mem-pin.new { animation: drop 0.35s ease-out; }
+@keyframes drop { from { transform: translateY(-18px); opacity: 0; } }
+.lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 100; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox img { max-width: 94vw; max-height: 92vh; }
+.maplibregl-popup-content { font-family: 'Instrument Sans', sans-serif; font-size: 0.82rem; background: var(--paper); color: var(--ink); }
+.maplibregl-popup-tip { border-top-color: var(--paper) !important; border-bottom-color: var(--paper) !important; }
+
+@media (max-width: 860px) {
+  .route-info-panel { top: auto; left: 0.5rem; right: 0.5rem; bottom: 0.5rem; width: auto; max-height: 62%; max-width: none; }
+}
+a.brand { color: inherit; text-decoration: none; }
+/* maplibre's own css loads after ours and sets position: relative */
+.map-wrapper .route-map { position: absolute; inset: 0; }
