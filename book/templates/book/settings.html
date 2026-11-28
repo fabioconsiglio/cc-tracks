@@ -1,0 +1,15 @@
+{% extends "book/base.html" %}
+{% block title %}Make it yours{% endblock %}
+{% block content %}
+  <section class="form-page">
+    <h1 class="form-title">Make it <em>yours</em></h1>
+    <p class="hero-text">Name your road book, say hello in your own words, pick a look.</p>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {% for f in form %}
+        <label class="field"><span>{{ f.label }}</span>{{ f }}{% for e in f.errors %}<em class="err">{{ e }}</em>{% endfor %}</label>
+      {% endfor %}
+      <div class="row"><button class="btn">Save</button> <a class="btn ghost" href="{% url 'home' %}">Back</a></div>
+    </form>
+  </section>
+{% endblock %}

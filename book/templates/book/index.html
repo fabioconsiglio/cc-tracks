@@ -1,0 +1,133 @@
+{% extends "book/base.html" %}
+{% load static %}
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+{% endblock %}
+{% block nav %}
+  <a href="#routes">Routes</a>
+  <a href="#map-section">Map</a>
+{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="hero-meta">{% if user.is_authenticated %}{{ user.username }}'s road book{% else %}A road book to make your own{% endif %}</div>
+    <h1>{{ profile.tagline }}</h1>
+    <p class="hero-text">{{ profile.intro }}</p>
+    {% if not user.is_authenticated %}
+      <p class="hero-cta"><a class="btn" href="{% url 'signup' %}">Start your own road book</a> <a class="btn ghost" href="{% url 'login' %}">Log in</a></p>
+    {% endif %}
+  </section>
+
+  <div id="routes" class="section-head">
+    <h2>The Routes</h2>
+    <div class="count"><span id="route-count">Loading…</span></div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-pills" id="filter-pills"></div>
+    <div class="search-wrap">
+      <input class="search-input" type="search" id="route-search" placeholder="Search routes…" autocomplete="off" />
+    </div>
+  </div>
+
+  <div class="routes">
+    <div class="no-results">No routes match, try a different search or filter.</div>
+  </div>
+
+  <div id="map-section" class="section-head">
+    <h2>On the Map</h2>
+    <div class="count"><span id="map-count">3D terrain</span></div>
+  </div>
+
+  <div class="map-shell">
+    <aside class="map-side" aria-label="Route list">
+      <div class="map-chips" id="map-chips"></div>
+      <ul class="map-list" id="map-list"></ul>
+      {% if user.is_authenticated %}
+      <label class="upload-btn">+ Add your own GPX<input type="file" id="gpx-upload" accept=".gpx" hidden /></label>
+      {% endif %}
+    </aside>
+
+    <div class="map-wrapper">
+      <div id="route-map" class="route-map is-loading" role="region" aria-label="3D map of all routes"></div>
+
+      <div class="map-tools" id="map-tools" hidden>
+        <div class="seg" id="base-seg" role="group" aria-label="Base map">
+          <button data-base="topo" class="on">Topo</button>
+          <button data-base="sat">Satellite</button>
+          <button data-base="osm">Streets</button>
+        </div>
+        <div class="seg" role="group" aria-label="View">
+          <button id="btn-3d" class="on" title="Toggle 3D terrain">3D</button>
+          <button id="btn-orbit" title="Orbit around selection">Orbit</button>
+          <button id="btn-fit" title="Show all routes">Fit all</button>
+        </div>
+        <label class="exag" title="Terrain exaggeration">
+          <span>Relief</span>
+          <input type="range" id="exag" min="1" max="3" step="0.1" value="1.5" />
+        </label>
+      </div>
+
+      <div id="route-info" class="route-info-panel" hidden>
+        <button id="route-info-close" class="route-info-close" aria-label="Close">×</button>
+        <div class="route-info-region" id="route-info-region"></div>
+        <h3 class="route-info-name"><span id="route-info-name"></span>
+          <button class="icon-btn own-only" id="btn-rename" title="Rename">✎</button></h3>
+        <div class="route-actions own-only">
+          <span class="stars" id="stars" title="Your rating"></span>
+          <button class="icon-btn" id="btn-fav" title="Favourite">♡</button>
+          <button class="icon-btn" id="btn-hide" title="Hide / unhide">Hide</button>
+          <button class="icon-btn" id="btn-del" title="Delete uploaded route" hidden>Delete</button>
+        </div>
+        <div class="route-info-stats">
+          <div class="stat"><span class="stat-label">Distance</span><span id="route-info-distance" class="stat-value"></span></div>
+          <div class="stat"><span class="stat-label">Climb</span><span id="route-info-elevation" class="stat-value"></span></div>
+          <div class="stat"><span class="stat-label">High point</span><span id="route-info-max" class="stat-value">…</span></div>
+        </div>
+        <div class="profile" id="profile">
+          <canvas id="profile-canvas" height="90"></canvas>
+          <div class="profile-tip" id="profile-tip" hidden></div>
+        </div>
+        <a class="route-info-download" id="route-info-download" href="#">↓ Download GPX</a>
+
+        <section class="memories">
+          <div class="mem-head"><h4>Memories</h4>
+            <button class="icon-btn own-only" id="btn-add-mem">+ Add memory</button></div>
+          <p class="login-hint anon-only">Log in to keep your own memories on this route. <a href="{% url 'login' %}">Log in</a></p>
+
+          <form id="mem-form" class="mem-form" hidden>
+            <textarea name="text" rows="3" placeholder="What happened? Who rode with you? How did it feel?"></textarea>
+            <div class="quick" id="quick"></div>
+            <input name="consumed" type="text" placeholder="What did you consume? (comma separated)" autocomplete="off" />
+            <div class="row">
+              <input name="date" type="date" />
+              <button type="button" class="icon-btn" id="btn-pin">📍 Pin on map</button>
+            </div>
+            <div class="pin-status" id="pin-status" hidden></div>
+            <div class="thumbs" id="mem-existing"></div>
+            <label class="file-btn">📷 Add photos<input name="images" type="file" accept="image/*" multiple hidden /></label>
+            <div class="thumbs" id="mem-previews"></div>
+            <div class="row end">
+              <button type="button" class="icon-btn" id="mem-cancel">Cancel</button>
+              <button type="submit" class="btn small" id="mem-save">Save memory</button>
+            </div>
+            <div class="form-error" id="mem-error" hidden></div>
+          </form>
+
+          <div id="mem-list" class="mem-list"></div>
+          <div class="notes own-only">
+            <label>Route notes (private)</label>
+            <textarea id="route-notes" rows="2" placeholder="Best season, water stops, what to bring…"></textarea>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden><img alt="" /></div>
+{% endblock %}
+{% block scripts %}
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="{% static 'book/rb.js' %}"></script>
+  <script src="{% static 'book/main.js' %}"></script>
+  <script src="{% static 'book/map.js' %}"></script>
+{% endblock %}
